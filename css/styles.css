@@ -2943,6 +2943,14 @@ td:last-child {
 	max-width: 100%;
 }
 
+.testimonials__slider .swiper-wrapper {
+	align-items: stretch;
+}
+
+.testimonials__slider .swiper-slide {
+	height: auto;
+}
+
 .testimonials__slide {
 	position: relative;
     background-color: var(--color-white);
@@ -2951,6 +2959,10 @@ td:last-child {
     box-shadow: 0 4px 15px rgba(0,0,0,0.05);
     border: 1px solid var(--color-gray-4);
 	box-sizing: border-box;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
 }
 
 .testimonials__slide p {
@@ -4171,6 +4183,68 @@ td:last-child {
 	fill: var(--color-2-dark);
 }
 
+/* about social links (LinkedIn & Instagram) */
+.s-about__social-links {
+	display: flex;
+	align-items: center;
+	gap: 1.2rem;
+	margin-top: var(--vspace-1);
+}
+
+.s-about__social-link {
+	--btn-height: calc(var(--vspace-btn) - 1.6rem);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.6rem;
+	height: var(--btn-height);
+	line-height: calc(var(--btn-height) - 4px);
+	padding: 0 2.4rem;
+	border-radius: var(--border-radius);
+	background-color: var(--color-2-dark);
+	border: 2px solid var(--color-2-dark);
+	color: #F4F0EB;
+	font-family: var(--font-1);
+	font-size: calc(var(--text-size) * 0.85);
+	font-weight: 500;
+	letter-spacing: 0.02em;
+	text-decoration: none;
+	text-align: center;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: all 0.3s;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+.s-about__social-link svg {
+	width: 18px;
+	height: 18px;
+	flex-shrink: 0;
+}
+
+.s-about__social-link svg path {
+	fill: #F4F0EB;
+	transition: fill 0.3s;
+}
+
+.s-about__social-link span {
+	line-height: 1;
+}
+
+.s-about__social-link:hover,
+.s-about__social-link:focus {
+	background-color: #6b6b6b;
+	border-color: #6b6b6b;
+	color: #ffffff;
+	outline: 0;
+}
+
+.s-about__social-link:hover svg path,
+.s-about__social-link:focus svg path {
+	fill: #ffffff;
+}
+
 /* ------------------------------------------------------------------- 
  * responsive:
  * about
@@ -4184,6 +4258,22 @@ td:last-child {
 	.s-about__content-imgbg {
 		grid-column: 1/span 4;
 		width      : 60vw;
+	}
+
+	.s-about__social-links {
+		gap: 0.8rem;
+		margin-top: var(--vspace-0_75);
+		flex-wrap: wrap;
+	}
+
+	.s-about__social-link {
+		padding: 0 2rem;
+		font-size: calc(var(--text-size) * 0.8);
+	}
+
+	.s-about__social-link svg {
+		width: 16px;
+		height: 16px;
 	}
 }
 
