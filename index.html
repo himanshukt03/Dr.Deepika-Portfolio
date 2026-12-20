@@ -569,15 +569,9 @@
                     </div> <!-- end section-header -->
 
                     <div class="s-contact__form-wrap">
-                        <form action="https://api.web3forms.com/submit" method="POST" class="s-contact__form">
-                            <!-- Web3Forms Access Key -->
-                            <input type="hidden" name="access_key" value="7dfd1704-05b9-4c11-a9c9-7282a5bae6ab">
-                            <!-- Optional: Redirect after submission -->
-                            <input type="hidden" name="redirect" value="https://ganne-endo.com/?submitted=true">
-                            <!-- Optional: Email subject line -->
-                            <input type="hidden" name="subject" value="New Contact from ganne-endo.com">
-                            <!-- Honeypot Spam Protection -->
-                            <input type="checkbox" name="botcheck" class="hidden" style="display: none;">
+                        <form action="https://api.lazyforms.com/f/db26857b-efb5-4b0a-acd8-4dd7982eb613" method="POST" class="s-contact__form" id="contactForm">
+                            <!-- LazyForms honeypot spam trap: keep it hidden -->
+                            <input type="text" name="_honey" style="display: none;" tabindex="-1" autocomplete="off" aria-hidden="true">
                             
                             <div class="s-contact__form-group">
                                 <label for="cName">Name</label>
@@ -597,6 +591,7 @@
                             </div>
                             <div class="s-contact__form-group s-contact__form-group--full">
                                 <button type="submit" class="btn btn--primary u-fullwidth">Send Message</button>
+                                <p class="s-contact__form-status" role="status" aria-live="polite" style="margin-top: 1.6rem; text-align: center;"></p>
                             </div>
                         </form>
                     </div>
@@ -676,6 +671,50 @@
     ================================================== -->
     <script src="js/plugins.js"></script>
     <script src="js/main.js"></script>
+
+    <!-- Contact form: submit to LazyForms via fetch so visitors stay on the page.
+         Without JS the form still posts normally and LazyForms shows its own thank-you page. -->
+    <script>
+    (function () {
+        var form = document.getElementById('contactForm');
+        if (!form || !window.fetch) return;
+        var status = form.querySelector('.s-contact__form-status');
+        var button = form.querySelector('button[type="submit"]');
+        var buttonText = button.textContent;
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            button.disabled = true;
+            button.textContent = 'Sending...';
+            status.textContent = '';
+
+            fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                headers: { 'Accept': 'application/json' }
+            })
+            .then(function (res) {
+                return res.json().catch(function () { return {}; }).then(function (data) {
+                    if (!res.ok || data.success === false) throw new Error(data.message || 'Request failed');
+                    return data;
+                });
+            })
+            .then(function () {
+                form.reset();
+                status.style.color = '';
+                status.textContent = "Thank you! Your message has been sent. I'll get back to you soon.";
+            })
+            .catch(function () {
+                status.style.color = '#c0392b';
+                status.textContent = 'Sorry, something went wrong. Please try again in a moment.';
+            })
+            .finally(function () {
+                button.disabled = false;
+                button.textContent = buttonText;
+            });
+        });
+    })();
+    </script>
 
 </body>
 </html>
