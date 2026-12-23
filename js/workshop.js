@@ -9,20 +9,70 @@
     const REGISTRATION_CLOSES = new Date('2027-03-01T00:00:00-06:00');
     const TIMEOUT_MS = 20000;
 
-    const form = document.getElementById('workshopForm');
-    if (!form) return;
 
-    const card = document.getElementById('registerCard');
-    const status = form.querySelector('.ws-status');
-    const button = form.querySelector('button[type="submit"]');
-    const buttonText = button.textContent;
+   /* mobile menu (this page skips the main site's slider scripts)
+    * ---------------------------------------------------- */
+    const menuToggle = document.querySelector('.s-header__menu-toggle');
 
+    function setMenu(open) {
+        menuToggle.classList.toggle('is-clicked', open);
+        document.body.classList.toggle('menu-is-open', open);
+    }
+
+    menuToggle.addEventListener('click', function (e) {
+        e.preventDefault();
+        setMenu(!document.body.classList.contains('menu-is-open'));
+    });
+
+
+   /* registration closes automatically
+    * ---------------------------------------------------- */
     if (new Date() >= REGISTRATION_CLOSES) {
-        form.hidden = true;
         document.getElementById('registerClosed').hidden = false;
         document.querySelectorAll('[data-register-cta]').forEach(function (el) { el.hidden = true; });
         return;
     }
+
+
+   /* dialog and steps
+    * ---------------------------------------------------- */
+    const dialog = document.getElementById('registerDialog');
+    const form = document.getElementById('workshopForm');
+    const status = form.querySelector('.ws-status');
+    const steps = Array.from(form.querySelectorAll('[data-step]'));
+    const next = document.getElementById('stepNext');
+    const back = document.getElementById('stepBack');
+    const count = document.getElementById('stepCount');
+    let current = 0;
+    let shownAt = 0;
+
+    function showStep(index) {
+        current = index;
+        shownAt = Date.now();
+        steps.forEach(function (step, i) { step.hidden = i !== index; });
+        count.textContent = 'Step ' + (index + 1) + ' of ' + steps.length;
+        back.hidden = index === 0;
+        next.textContent = index === steps.length - 1 ? 'Submit registration' : 'Continue';
+        showStatus('');
+        form.querySelector('.ws-dialog__body').scrollTop = 0;
+        steps[index].querySelector('.ws-step__title').focus({ preventScroll: true });
+    }
+
+    // Closing keeps the answers, so reopening carries on where the visitor left off
+    function openDialog() {
+        setMenu(false);
+        if (!dialog.open) dialog.showModal();
+        if (!form.hidden) steps[current].querySelector('.ws-step__title').focus({ preventScroll: true });
+    }
+
+    document.querySelectorAll('.ws-open').forEach(function (link) {
+        link.addEventListener('click', function (e) {
+            e.preventDefault();
+            openDialog();
+        });
+    });
+    document.getElementById('registerClose').addEventListener('click', function () { dialog.close(); });
+    back.addEventListener('click', function () { showStep(current - 1); });
 
     const byName = function (name) {
         return Array.from(form.elements).filter(function (el) { return el.name === name; });
@@ -35,13 +85,6 @@
     const reference = 'ATX-' + Date.now().toString(36).slice(-5).toUpperCase() +
         Math.random().toString(36).slice(2, 4).toUpperCase();
     form.elements.reference.value = reference;
-
-    const now = new Date();
-    form.elements.signature_date.value = [
-        now.getFullYear(),
-        String(now.getMonth() + 1).padStart(2, '0'),
-        String(now.getDate()).padStart(2, '0')
-    ].join('-');
 
 
    /* fields that depend on another answer
@@ -62,7 +105,7 @@
         // Students and residents may not hold a licence yet
         const needsLicense = !isChecked('credentials', 'Dental Student / Resident');
         form.elements.license_number_state.required = needsLicense;
-        document.getElementById('licenseReq').hidden = !needsLicense;
+        document.getElementById('licenseOptional').hidden = needsLicense;
     }
 
     form.addEventListener('change', function (e) {
@@ -131,7 +174,7 @@
 
     function validate() {
         let first = null;
-        form.querySelectorAll('.ws-field').forEach(function (field) {
+        steps[current].querySelectorAll('.ws-field').forEach(function (field) {
             const error = errorFor(field);
             showError(field, error);
             if (error && !first) first = error.el;
@@ -197,16 +240,28 @@
         document.getElementById('doneEmail').textContent = form.elements.email.value.trim();
         form.reset();
         form.hidden = true;
+        count.hidden = true;
         done.hidden = false;
         done.focus({ preventScroll: true });
-        card.scrollIntoView({ block: 'start' });
     }
 
     form.addEventListener('submit', function (e) {
         e.preventDefault();
-        if (button.disabled) return;
+        // Ignore the second half of a double click on Continue
+        if (next.disabled || Date.now() - shownAt < 400) return;
         showStatus('');
         if (!validate()) return;
+        if (current < steps.length - 1) {
+            showStep(current + 1);
+            return;
+        }
+
+        const now = new Date();
+        form.elements.signature_date.value = [
+            now.getFullYear(),
+            String(now.getMonth() + 1).padStart(2, '0'),
+            String(now.getDate()).padStart(2, '0')
+        ].join('-');
 
         const endpoint = form.getAttribute('action');
         if (endpoint.indexOf('YOUR_FORM_ID') !== -1) {
@@ -216,8 +271,9 @@
 
         const controller = new AbortController();
         const timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);
-        button.disabled = true;
-        button.textContent = 'Sending...';
+        next.disabled = true;
+        back.disabled = true;
+        next.textContent = 'Sending...';
 
         fetch(endpoint, {
             method: 'POST',
@@ -236,9 +292,12 @@
         })
         .finally(function () {
             clearTimeout(timer);
-            button.disabled = false;
-            button.textContent = buttonText;
+            next.disabled = false;
+            back.disabled = false;
+            next.textContent = 'Submit registration';
         });
     });
+
+    if (location.hash === '#register') openDialog();
 
 })();
