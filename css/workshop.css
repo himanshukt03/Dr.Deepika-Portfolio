@@ -38,10 +38,10 @@
 }
 
 /* -------------------------------------------------------------------
- * ## hero: title and action on the left, key facts on the right
+ * ## hero: title and action on the left, illustration on the right
  * ------------------------------------------------------------------- */
 .ws-hero {
-	padding   : calc(80px + var(--vspace-4)) 0 var(--vspace-3_5);
+	padding   : calc(80px + var(--vspace-1_5)) 0 var(--vspace-2);
 	background: linear-gradient(20deg, #252525 40%, #1a1a1a 100%);
 	color     : var(--color-3);
 }
@@ -84,6 +84,17 @@
 	color    : rgba(255, 255, 255, .7);
 }
 
+.ws-hero__image {
+	display      : block;
+	width        : 100%;
+	max-width    : 50rem;
+	height       : auto;
+	margin       : 0;
+	justify-self : end;
+	border-radius: var(--border-radius);
+}
+
+/* key facts, shown in the registration page summary */
 .ws-details {
 	margin       : 0;
 	border-bottom: 1px solid rgba(255, 255, 255, .16);
@@ -242,7 +253,8 @@
 }
 
 .ws-cta p {
-	margin-bottom: 0;
+	max-width    : 72rem;
+	margin-bottom: var(--vspace-0_25);
 }
 
 .ws-cta p a {
@@ -666,6 +678,10 @@
 @media screen and (max-width: 900px) {
 	.ws-hero {
 		padding: calc(80px + var(--vspace-2_5)) 0 var(--vspace-2_5);
+	}
+
+	.ws-hero__image {
+		justify-self: start;
 	}
 
 	.ws-hero__grid,
