@@ -194,8 +194,8 @@
             const digits = main.replace(/\D/g, '');
             if (!/^\+?[\d\s().-]+$/.test(main)) return false;
             if (/^\+(?!1)/.test(main)) return digits.length >= 8 && digits.length <= 15;
-            return /^1?[2-9]\d{2}[2-9]\d{6}$/.test(digits);
-        }, 'Please enter a 10-digit phone number, like 512-555-0100.'],
+            return /^1?\d{10}$/.test(digits);
+        }, 'Please enter a 10-digit phone number.'],
         other_credential: [function (v) { return /\p{L}{2}/u.test(v.replace(/\./g, '')); }, 'Please enter your credential, like BDS.'],
         license_number_state: [function (v) { return /\d/.test(v) && /[a-z]{2}/i.test(v); },
             'Please enter both the number and the state, like 12345, TX.'],
@@ -342,9 +342,8 @@
         return data;
     }
 
-    function showStatus(text, isPreview) {
+    function showStatus(text) {
         status.textContent = text;
-        status.classList.toggle('is-preview', !!isPreview);
     }
 
     function showSuccess() {
@@ -380,10 +379,6 @@
         ].join('-');
 
         const endpoint = form.getAttribute('action');
-        if (endpoint.indexOf('YOUR_FORM_ID') !== -1) {
-            showStatus('Preview only: this form is not connected yet, so nothing was sent.', true);
-            return;
-        }
 
         const controller = new AbortController();
         const timer = setTimeout(function () { controller.abort(); }, TIMEOUT_MS);

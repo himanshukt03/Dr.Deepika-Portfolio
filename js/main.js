@@ -370,6 +370,98 @@
     }; // end ssMoveTo
 
 
+   /* speaking topics: on phones the section holds still while the
+    * cards slide sideways with the page scroll. Without room for it,
+    * or with reduced motion, the row stays a normal swipeable one.
+    * ------------------------------------------------------ */
+    const ssTopics = function() {
+
+        const section = document.querySelector('.s-expertise');
+        const wrap = section && section.querySelector('.topics');
+        if (!wrap) return;
+
+        const view = wrap.querySelector('.topics__view');
+        const track = wrap.querySelector('.topics__track');
+        const bar = wrap.querySelector('.topics__progress span');
+        const header = document.querySelector('.s-header');
+        const phone = window.matchMedia('(max-width: 700px)');
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        let pinned = false;
+        let distance = 0;
+        let stickAt = 0;
+        let lastWidth = 0;
+
+        const update = function() {
+            if (!pinned) return;
+            const done = Math.min(1, Math.max(0, (stickAt - wrap.getBoundingClientRect().top) / distance));
+            track.style.transform = 'translate3d(' + (-done * distance) + 'px,0,0)';
+            bar.style.transform = 'scaleX(' + (.25 + done * .75) + ')';
+        };
+
+        const setup = function() {
+            pinned = false;
+            section.classList.remove('is-pinned');
+            wrap.style.height = '';
+            track.style.transform = '';
+            view.style.top = '';
+            if (!phone.matches || calm.matches || !CSS.supports('overflow', 'clip')) return;
+
+            section.classList.add('is-pinned');
+            const bannerHeight = header ? header.offsetHeight : 0;
+            const screenHeight = parseFloat(getComputedStyle(view).minHeight);
+            view.style.setProperty('--topics-header', bannerHeight + 'px');
+            distance = track.offsetWidth - document.documentElement.clientWidth;
+
+            // screen too short to show a whole card at once
+            const cardsHeight = view.getBoundingClientRect().bottom - track.getBoundingClientRect().top;
+            if (distance <= 0 || cardsHeight + bannerHeight > screenHeight) {
+                section.classList.remove('is-pinned');
+                return;
+            }
+
+            // on shorter screens the heading scrolls away first, then the cards hold
+            stickAt = Math.min(0, screenHeight - view.offsetHeight);
+            view.style.top = stickAt + 'px';
+            wrap.style.height = (view.offsetHeight + distance) + 'px';
+            pinned = true;
+            update();
+        };
+
+        // the address bar hiding also fires resize; only a new width matters
+        const onResize = function() {
+            if (window.innerWidth === lastWidth) return;
+            lastWidth = window.innerWidth;
+            setup();
+        };
+
+        // a sideways swipe moves to the next or previous card
+        let x = 0, y = 0;
+        view.addEventListener('touchstart', function(e) {
+            x = e.touches[0].clientX;
+            y = e.touches[0].clientY;
+        }, { passive: true });
+        view.addEventListener('touchend', function(e) {
+            if (!pinned) return;
+            const dx = e.changedTouches[0].clientX - x;
+            const dy = e.changedTouches[0].clientY - y;
+            if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+            const top = wrap.getBoundingClientRect().top - stickAt;
+            const step = distance / (track.children.length - 1);
+            const next = Math.round(-top / step) + (dx < 0 ? 1 : -1);
+            const target = Math.min(distance, Math.max(0, next * step));
+            window.scrollTo({ top: window.pageYOffset + top + target, behavior: 'smooth' });
+        }, { passive: true });
+
+        window.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', onResize);
+        window.addEventListener('load', setup);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(setup);
+        onResize();
+
+    }; // end ssTopics
+
+
    /* Initialize
     * ------------------------------------------------------ */
     (function ssInit() {
@@ -380,6 +472,7 @@
         ssMailChimpForm();
         ssAlertBoxes();
         ssMoveTo();
+        ssTopics();
 
     })();
 

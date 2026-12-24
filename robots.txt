@@ -1,11 +1,4 @@
-# Robots.txt for ganne-endo.com
-# Dr. Deepika L Ganne - Endodontist Austin TX
-
 User-agent: *
 Allow: /
 
-# Sitemap location
-Sitemap: https://ganne-endo.com/sitemap.xml
-
-# Crawl-delay (optional, helps prevent server overload)
-Crawl-delay: 10
+Sitemap: https://www.ganne-endo.com/sitemap.xml
