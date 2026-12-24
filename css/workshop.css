@@ -291,12 +291,104 @@
 	background-color: #F4F0EB;
 }
 
+/* one centred block, so the form and summary stay together on wide screens */
+.ws-register-head .column,
+.ws-register .column {
+	max-width: 124rem;
+	margin   : 0 auto;
+}
+
 .ws-register__grid {
 	display              : grid;
-	grid-template-columns: minmax(0, 72rem) minmax(0, 36rem);
-	justify-content      : space-between;
-	gap                  : var(--vspace-2) var(--vspace-3);
+	grid-template-columns: minmax(0, 1fr) 36rem;
+	gap                  : 3.2rem;
 	align-items          : start;
+}
+
+.ws-panel,
+.ws-summary {
+	padding      : 4rem;
+	border-radius: var(--border-radius);
+}
+
+.ws-panel {
+	background-color: var(--color-white);
+	border          : 1px solid rgba(0, 0, 0, .1);
+}
+
+/* step progress */
+.ws-progress {
+	display          : flex;
+	margin           : 0 0 3.2rem;
+	list-style       : none;
+	counter-reset    : step;
+	scroll-margin-top: 2.4rem;
+}
+
+.ws-progress li {
+	counter-increment: step;
+	position         : relative;
+	flex             : 1;
+	margin           : 0;
+	padding          : 0;
+	text-align       : center;
+	font-size        : 1.6rem;
+	line-height      : 1.4;
+	color            : var(--color-text-light);
+}
+
+.ws-progress li::before {
+	content         : counter(step);
+	position        : relative;
+	z-index         : 1;
+	display         : flex;
+	align-items     : center;
+	justify-content : center;
+	width           : 4rem;
+	height          : 4rem;
+	margin          : 0 auto .8rem;
+	border          : 2px solid #b8b0a8;
+	border-radius   : 50%;
+	background-color: #F4F0EB;
+	font-weight     : 500;
+}
+
+/* line back to the previous step */
+.ws-progress li + li::after {
+	content         : "";
+	position        : absolute;
+	top             : 1.9rem;
+	right           : 50%;
+	width           : 100%;
+	height          : 2px;
+	background-color: #cfc7be;
+}
+
+.ws-progress li.is-done,
+.ws-progress li[aria-current] {
+	color: var(--color-text-dark);
+}
+
+.ws-progress li[aria-current] {
+	font-weight: 500;
+}
+
+.ws-progress li[aria-current]::before {
+	border-color: var(--color-1);
+	color       : var(--color-1-dark);
+	box-shadow  : 0 0 0 4px rgba(201, 100, 29, .18);
+}
+
+.ws-progress li.is-done::before {
+	content         : "\2713";
+	border-color    : var(--color-1);
+	background-color: var(--color-1);
+	color           : var(--color-white);
+}
+
+.ws-progress li.is-done::after,
+.ws-progress li[aria-current]::after {
+	background-color: var(--color-1);
 }
 
 .ws-register [hidden] {
@@ -310,12 +402,27 @@
 }
 
 .ws-summary {
-	font-size  : 1.6rem;
-	line-height: 1.6;
+	position        : sticky;
+	top             : 2.4rem;
+	padding         : 3.2rem;
+	background-color: var(--color-2-dark);
+	color           : var(--color-3);
+	font-size       : 1.6rem;
+	line-height     : 1.6;
+}
+
+.ws-summary a {
+	color: var(--color-1-lighter);
+}
+
+.ws-summary .ws-details div {
+	grid-template-columns: 9.6rem 1fr;
+	padding              : 1.2rem 0;
 }
 
 .ws-summary h2 {
 	margin-bottom: 1.6rem;
+	color        : var(--color-3);
 	font-size    : var(--text-lg);
 }
 
@@ -323,39 +430,27 @@
 	margin: 1.6rem 0 0;
 }
 
-.ws-details--light,
-.ws-details--light div {
-	border-color: rgba(0, 0, 0, .14);
-}
-
-.ws-details--light div {
-	padding: 1.2rem 0;
-}
-
-.ws-details--light dt {
-	color: var(--color-1-dark);
-}
-
-.ws-details--light dd {
-	color: var(--color-text-dark);
-}
-
 .ws-form {
 	margin           : 0;
 	font-size        : 1.7rem;
 	line-height      : 1.55;
-	scroll-margin-top: 2.4rem;
 }
 
 .ws-form__actions {
-	display   : flex;
-	gap       : 1.2rem;
-	margin-top: 3.2rem;
+	display    : flex;
+	gap        : 1.2rem;
+	margin-top : 3.2rem;
+	padding-top: 3.2rem;
+	border-top : 1px solid rgba(0, 0, 0, .1);
 }
 
 .ws-form__actions .btn {
 	--btn-height: 5.4rem;
 	margin      : 0;
+}
+
+.ws-form__actions .btn--primary {
+	margin-left: auto;
 }
 
 .ws-form__actions .btn[disabled] {
@@ -382,12 +477,6 @@
 }
 
 /* steps and fields */
-.ws-step__count {
-	margin   : 0 0 .4rem;
-	font-size: 1.6rem;
-	color    : var(--color-1-dark);
-}
-
 .ws-step {
 	min-width: 0;
 	margin   : 0;
@@ -505,6 +594,23 @@
 	margin: 0 0 1.6rem;
 }
 
+.ws-req {
+	font-weight: 500;
+	color      : #c62828;
+}
+
+.ws-required-note {
+	float      : right;
+	margin     : 1rem 0 0 1.6rem;
+	font-size  : 1.5rem;
+	line-height: 1.5;
+	color      : var(--color-text-light);
+}
+
+.ws-field.ws-agree label span {
+	color: var(--color-text-dark);
+}
+
 /* messages */
 .ws-error,
 .ws-status {
@@ -532,10 +638,6 @@
 	box-shadow  : 0 0 0 1px #b3261e;
 }
 
-.ws-done {
-	scroll-margin-top: 4rem;
-}
-
 .ws-done strong {
 	overflow-wrap: anywhere;
 }
@@ -545,8 +647,11 @@
  * ------------------------------------------------------------------- */
 @media screen and (max-width: 1100px) {
 	.ws-register__grid {
-		grid-template-columns: minmax(0, 72rem);
-		justify-content      : start;
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.ws-summary {
+		position: static;
 	}
 
 	.ws-faculty {
@@ -633,6 +738,24 @@
 
 	.ws-register-head h1 {
 		font-size: clamp(2.4rem, 6.6vw, 3.4rem);
+	}
+
+	.ws-panel,
+	.ws-summary {
+		padding: 2.4rem 2rem;
+	}
+
+	.ws-progress li {
+		font-size: 1.4rem;
+	}
+
+	.ws-progress li::before {
+		width : 3.4rem;
+		height: 3.4rem;
+	}
+
+	.ws-progress li + li::after {
+		top: 1.6rem;
 	}
 
 	.ws-form__actions .btn {

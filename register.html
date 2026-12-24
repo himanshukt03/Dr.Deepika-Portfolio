@@ -89,9 +89,18 @@
 
             <section class="ws-register">
                 <div class="row width-sixteen-col">
-                    <div class="column ws-register__grid">
+                    <div class="column">
 
-                        <div id="registerMain">
+                        <ol class="ws-progress" id="progress" data-register-cta>
+                            <li><span>Details</span></li>
+                            <li><span>Practice</span></li>
+                            <li><span>Experience</span></li>
+                            <li><span>Policies</span></li>
+                        </ol>
+
+                        <div class="ws-register__grid">
+
+                        <div class="ws-panel" id="registerMain">
                             <noscript><p>This form needs JavaScript. You can also register by calling 512-507-5151 or emailing dlganne@hotmail.com.</p></noscript>
 
                             <div id="registerClosed" hidden>
@@ -109,25 +118,27 @@
                                 <input type="hidden" name="course" value="Endo Core ATX, April 2 & 3, 2027, Austin, Texas">
                                 <input type="hidden" name="signature_date" value="">
 
-                                <p class="ws-step__count" id="stepCount">Step 1 of 4</p>
+                                <p class="ws-step__count u-screen-reader-text" id="stepCount">Step 1 of 4</p>
+
+                                <p class="ws-required-note"><b class="ws-req">*</b> Required</p>
 
                                 <section class="ws-step" data-step>
                                     <h2 class="ws-step__title" tabindex="-1">Your details</h2>
                                     <div class="ws-grid">
                                         <div class="ws-field">
-                                            <label for="wName">Full name <span>(as it should appear on your CE certificate)</span></label>
-                                            <input type="text" id="wName" name="full_name" autocomplete="name" required>
+                                            <label for="wName">Full name <b class="ws-req" aria-hidden="true">*</b> <span>(as it should appear on your CE certificate)</span></label>
+                                            <input type="text" id="wName" name="full_name" maxlength="100" autocomplete="name" required>
                                         </div>
                                         <div class="ws-field ws-field--half">
-                                            <label for="wEmail">Email address</label>
-                                            <input type="email" id="wEmail" name="email" autocomplete="email" required>
+                                            <label for="wEmail">Email address <b class="ws-req" aria-hidden="true">*</b></label>
+                                            <input type="email" id="wEmail" name="email" maxlength="254" autocomplete="email" required>
                                         </div>
                                         <div class="ws-field ws-field--half">
-                                            <label for="wPhone">Phone number</label>
-                                            <input type="tel" id="wPhone" name="phone" autocomplete="tel" required>
+                                            <label for="wPhone">Phone number <b class="ws-req" aria-hidden="true">*</b></label>
+                                            <input type="tel" id="wPhone" name="phone" maxlength="30" autocomplete="tel" required>
                                         </div>
                                         <fieldset class="ws-field" data-require-one="credentials">
-                                            <legend>Credentials</legend>
+                                            <legend>Credentials <b class="ws-req" aria-hidden="true">*</b></legend>
                                             <div class="ws-options">
                                                 <label><input type="checkbox" name="credentials" value="DDS"> DDS</label>
                                                 <label><input type="checkbox" name="credentials" value="DMD"> DMD</label>
@@ -136,17 +147,17 @@
                                                 <label><input type="checkbox" name="credentials" value="Other"> Other</label>
                                             </div>
                                             <div class="ws-extra" id="otherCredentialWrap">
-                                                <label for="wOtherCred">Your credential</label>
-                                                <input type="text" id="wOtherCred" name="other_credential" autocomplete="off">
+                                                <label for="wOtherCred">Your credential <b class="ws-req" aria-hidden="true">*</b></label>
+                                                <input type="text" id="wOtherCred" name="other_credential" maxlength="80" autocomplete="off">
                                             </div>
                                         </fieldset>
                                         <div class="ws-field ws-field--half">
-                                            <label for="wLicense">Dental license number and state <span id="licenseOptional">(optional)</span></label>
-                                            <input type="text" id="wLicense" name="license_number_state" autocomplete="off">
+                                            <label for="wLicense">Dental license number and state <b class="ws-req" id="licenseRequired" aria-hidden="true">*</b><span id="licenseOptional">(optional)</span></label>
+                                            <input type="text" id="wLicense" name="license_number_state" maxlength="60" autocomplete="off">
                                         </div>
                                         <div class="ws-field ws-field--half">
                                             <label for="wAgd">AGD / ADA number <span>(optional)</span></label>
-                                            <input type="text" id="wAgd" name="agd_ada_number" autocomplete="off">
+                                            <input type="text" id="wAgd" name="agd_ada_number" maxlength="60" autocomplete="off">
                                         </div>
                                     </div>
                                 </section>
@@ -155,7 +166,7 @@
                                     <div class="ws-grid">
                                         <div class="ws-field">
                                             <label for="wPractice">Practice / clinic name <span>(optional)</span></label>
-                                            <input type="text" id="wPractice" name="practice_name" autocomplete="organization">
+                                            <input type="text" id="wPractice" name="practice_name" maxlength="120" autocomplete="organization">
                                         </div>
                                         <fieldset class="ws-field">
                                             <legend>Practice type <span>(optional)</span></legend>
@@ -167,24 +178,24 @@
                                             </div>
                                         </fieldset>
                                         <div class="ws-field">
-                                            <label for="wAddress">Mailing address</label>
-                                            <input type="text" id="wAddress" name="mailing_address" autocomplete="street-address" required>
+                                            <label for="wAddress">Mailing address <b class="ws-req" aria-hidden="true">*</b></label>
+                                            <input type="text" id="wAddress" name="mailing_address" maxlength="200" autocomplete="street-address" required>
                                         </div>
                                         <div class="ws-field ws-field--third">
-                                            <label for="wCity">City</label>
-                                            <input type="text" id="wCity" name="city" autocomplete="address-level2" required>
+                                            <label for="wCity">City <b class="ws-req" aria-hidden="true">*</b></label>
+                                            <input type="text" id="wCity" name="city" maxlength="80" autocomplete="address-level2" required>
                                         </div>
                                         <div class="ws-field ws-field--third ws-field--split">
-                                            <label for="wState">State</label>
-                                            <input type="text" id="wState" name="state" autocomplete="address-level1" required>
+                                            <label for="wState">State <b class="ws-req" aria-hidden="true">*</b></label>
+                                            <input type="text" id="wState" name="state" maxlength="30" autocomplete="address-level1" required>
                                         </div>
                                         <div class="ws-field ws-field--third ws-field--split">
-                                            <label for="wZip">ZIP code</label>
-                                            <input type="text" id="wZip" name="zip" autocomplete="postal-code" required>
+                                            <label for="wZip">ZIP code <b class="ws-req" aria-hidden="true">*</b></label>
+                                            <input type="text" id="wZip" name="zip" maxlength="10" autocomplete="postal-code" required>
                                         </div>
                                         <div class="ws-field">
                                             <label for="wDiet">Dietary restrictions or accessibility needs <span>(optional)</span></label>
-                                            <input type="text" id="wDiet" name="dietary_accessibility" autocomplete="off">
+                                            <input type="text" id="wDiet" name="dietary_accessibility" maxlength="300" autocomplete="off">
                                         </div>
                                     </div>
                                 </section>
@@ -194,11 +205,11 @@
                                     <div class="ws-grid">
                                         <div class="ws-field ws-field--half">
                                             <label for="wSchool">Dental school and graduation year</label>
-                                            <input type="text" id="wSchool" name="dental_school_grad_year" autocomplete="off">
+                                            <input type="text" id="wSchool" name="dental_school_grad_year" maxlength="120" autocomplete="off">
                                         </div>
                                         <div class="ws-field ws-field--half">
                                             <label for="wYears">Total years in practice</label>
-                                            <input type="number" id="wYears" name="years_in_practice" min="0" max="80" step="any" inputmode="decimal">
+                                            <input type="number" id="wYears" name="years_in_practice" min="0" max="70" step="any" inputmode="decimal">
                                         </div>
                                         <fieldset class="ws-field">
                                             <legend>Are you currently performing root canal therapy in your practice?</legend>
@@ -220,16 +231,16 @@
                                             </div>
                                             <div class="ws-extra" id="loupesWrap">
                                                 <label for="wLoupes">Loupes magnification, for example 3.5x</label>
-                                                <input type="text" id="wLoupes" name="loupes_magnification" autocomplete="off">
+                                                <input type="text" id="wLoupes" name="loupes_magnification" maxlength="10" autocomplete="off">
                                             </div>
                                         </fieldset>
                                         <div class="ws-field ws-field--half">
                                             <label for="wInstr">Current instrumentation system</label>
-                                            <input type="text" id="wInstr" name="instrumentation_system" autocomplete="off">
+                                            <input type="text" id="wInstr" name="instrumentation_system" maxlength="120" autocomplete="off">
                                         </div>
                                         <div class="ws-field ws-field--half">
                                             <label for="wObt">Current obturation technique</label>
-                                            <input type="text" id="wObt" name="obturation_technique" autocomplete="off">
+                                            <input type="text" id="wObt" name="obturation_technique" maxlength="120" autocomplete="off">
                                         </div>
                                         <fieldset class="ws-field">
                                             <legend>Do you currently use any of the following?</legend>
@@ -242,11 +253,11 @@
                                         </fieldset>
                                         <div class="ws-field">
                                             <label for="wChallenge1">Top clinical challenge you hope to solve during this course</label>
-                                            <textarea id="wChallenge1" name="challenge_1" rows="2"></textarea>
+                                            <textarea id="wChallenge1" name="challenge_1" maxlength="1000" rows="2"></textarea>
                                         </div>
                                         <div class="ws-field">
                                             <label for="wChallenge2">Second clinical challenge</label>
-                                            <textarea id="wChallenge2" name="challenge_2" rows="2"></textarea>
+                                            <textarea id="wChallenge2" name="challenge_2" maxlength="1000" rows="2"></textarea>
                                         </div>
                                     </div>
                                 </section>
@@ -262,11 +273,11 @@
                                     </dl>
                                     <div class="ws-grid">
                                         <div class="ws-field ws-agree">
-                                            <label><input type="checkbox" name="agreed_to_policies" value="Yes" required> I have read and agree to the course policies above.</label>
+                                            <label><input type="checkbox" name="agreed_to_policies" value="Yes" required> <span>I have read and agree to the course policies above. <b class="ws-req" aria-hidden="true">*</b></span></label>
                                         </div>
                                         <div class="ws-field">
-                                            <label for="wSign">Participant signature <span>(type your full name)</span></label>
-                                            <input type="text" id="wSign" name="signature" autocomplete="off" required>
+                                            <label for="wSign">Participant signature <b class="ws-req" aria-hidden="true">*</b> <span>(type your full name)</span></label>
+                                            <input type="text" id="wSign" name="signature" maxlength="100" autocomplete="off" required>
                                         </div>
                                     </div>
                                 </section>
@@ -288,7 +299,7 @@
 
                         <aside class="ws-summary">
                             <h2>Course summary</h2>
-                            <dl class="ws-details ws-details--light">
+                            <dl class="ws-details">
                                 <div><dt>Dates</dt><dd>April 2 &amp; 3, 2027</dd></div>
                                 <div><dt>Time</dt><dd>Day 1, 8 AM to 4 PM<br>Day 2, 8 AM to 3 PM</dd></div>
                                 <div><dt>Location</dt><dd>Austin, Texas (in person)</dd></div>
@@ -298,6 +309,8 @@
                             <p>Registration closes on February 28, 2027.</p>
                             <p>Questions? Call <a href="tel:512-507-5151">512-507-5151</a> or email <a href="mailto:dlganne@hotmail.com">dlganne@hotmail.com</a>.</p>
                         </aside>
+
+                        </div>
 
                     </div>
                 </div>

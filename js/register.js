@@ -17,6 +17,7 @@
     const next = document.getElementById('stepNext');
     const back = document.getElementById('stepBack');
     const count = document.getElementById('stepCount');
+    const progress = document.getElementById('progress');
     let current = 0;
     let shownAt = 0;
 
@@ -32,12 +33,23 @@
         count.textContent = 'Step ' + (index + 1) + ' of ' + steps.length;
         back.hidden = index === 0;
         next.textContent = index === steps.length - 1 ? 'Submit registration' : 'Continue';
+        form.querySelector('.ws-required-note').hidden = !steps[index].querySelector('[required], [data-require-one]');
+        showProgress(index);
         showStatus('');
+    }
+
+    // index = the step being filled in; steps.length = everything finished
+    function showProgress(index) {
+        Array.from(progress.children).forEach(function (item, i) {
+            item.classList.toggle('is-done', i < index);
+            if (i === index) item.setAttribute('aria-current', 'step');
+            else item.removeAttribute('aria-current');
+        });
     }
 
     function moveTo(index) {
         showStep(index);
-        form.scrollIntoView({ block: 'start', behavior: 'instant' });
+        progress.scrollIntoView({ block: 'start', behavior: 'instant' });
         steps[index].querySelector('.ws-step__title').focus({ preventScroll: true });
     }
 
@@ -125,6 +137,7 @@
         const needsLicense = !isChecked('credentials', 'Dental Student / Resident');
         form.elements.license_number_state.required = needsLicense;
         document.getElementById('licenseOptional').hidden = needsLicense;
+        document.getElementById('licenseRequired').hidden = !needsLicense;
     }
 
     form.addEventListener('change', function (e) {
@@ -144,16 +157,75 @@
     * ---------------------------------------------------- */
     form.noValidate = true;
 
+    const MISSING = {
+        full_name: 'Please enter your full name.',
+        email: 'Please enter your email address.',
+        phone: 'Please enter your phone number.',
+        other_credential: 'Please enter your credential.',
+        license_number_state: 'Please enter your license number and state.',
+        mailing_address: 'Please enter your mailing address.',
+        city: 'Please enter your city.',
+        state: 'Please enter your state.',
+        zip: 'Please enter your ZIP code.',
+        agreed_to_policies: 'Please agree to the course policies to continue.',
+        signature: 'Please type your full name to sign.'
+    };
+
+    const STATES = ('AL Alabama|AK Alaska|AZ Arizona|AR Arkansas|CA California|CO Colorado|CT Connecticut|DE Delaware|' +
+        'DC District of Columbia|FL Florida|GA Georgia|HI Hawaii|ID Idaho|IL Illinois|IN Indiana|IA Iowa|KS Kansas|' +
+        'KY Kentucky|LA Louisiana|ME Maine|MD Maryland|MA Massachusetts|MI Michigan|MN Minnesota|MS Mississippi|' +
+        'MO Missouri|MT Montana|NE Nebraska|NV Nevada|NH New Hampshire|NJ New Jersey|NM New Mexico|NY New York|' +
+        'NC North Carolina|ND North Dakota|OH Ohio|OK Oklahoma|OR Oregon|PA Pennsylvania|RI Rhode Island|' +
+        'SC South Carolina|SD South Dakota|TN Tennessee|TX Texas|UT Utah|VT Vermont|VA Virginia|WA Washington|' +
+        'WV West Virginia|WI Wisconsin|WY Wyoming|PR Puerto Rico|GU Guam|VI US Virgin Islands|AS American Samoa|' +
+        'MP Northern Mariana Islands|AA Armed Forces Americas|AE Armed Forces Europe|AP Armed Forces Pacific')
+        .toLowerCase().split('|').reduce(function (all, s) { return all.concat(s.slice(0, 2), s.slice(3)); }, []);
+
+    const isName = function (v) { return (v.match(/\p{L}/gu) || []).length >= 2 && !/[\d@<>=]/.test(v); };
+    const plain = function (v) { return v.toLowerCase().replace(/[^\p{L}\p{M}]/gu, ''); };
+
+    // Each check runs only when the field has an answer, and returns true when it is fine
+    const RULES = {
+        full_name: [isName, 'Please enter your name using letters only.'],
+        email: [function (v) { return /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.[^\s@.\d]{2,}$/.test(v); },
+            'Please enter a valid email address, like name@example.com.'],
+        phone: [function (v) {
+            const main = v.replace(/\s*(ext\.?|x)\s*\d{1,6}$/i, '');
+            const digits = main.replace(/\D/g, '');
+            if (!/^\+?[\d\s().-]+$/.test(main)) return false;
+            if (/^\+(?!1)/.test(main)) return digits.length >= 8 && digits.length <= 15;
+            return /^1?[2-9]\d{2}[2-9]\d{6}$/.test(digits);
+        }, 'Please enter a 10-digit phone number, like 512-555-0100.'],
+        other_credential: [function (v) { return /\p{L}{2}/u.test(v.replace(/\./g, '')); }, 'Please enter your credential, like BDS.'],
+        license_number_state: [function (v) { return /\d/.test(v) && /[a-z]{2}/i.test(v); },
+            'Please enter both the number and the state, like 12345, TX.'],
+        agd_ada_number: [function (v) { return (v.match(/\d/g) || []).length >= 4; }, 'Please enter a valid member number, or leave this blank.'],
+        mailing_address: [function (v) { return v.length >= 5 && /\p{L}/u.test(v) && /\d/.test(v); },
+            'Please enter your street address or PO box, including the number.'],
+        city: [isName, 'Please enter a valid city name.'],
+        state: [function (v) { return STATES.indexOf(v.toLowerCase().replace(/\./g, '')) !== -1; }, 'Please enter a US state, like TX or Texas.'],
+        zip: [function (v) { return /^\d{5}(-\d{4})?$/.test(v); }, 'Please enter a 5-digit ZIP code, like 78701.'],
+        dental_school_grad_year: [function (v) {
+            const year = (v.match(/\b\d{4}\b/) || [])[0];
+            return /\p{L}{2}/u.test(v) && year >= 1940 && year <= new Date().getFullYear() + 6;
+        }, 'Please enter the school and a 4-digit year, like UTHSCSA, 2015.'],
+        loupes_magnification: [function (v) {
+            const m = v.match(/^(\d{1,2}(\.\d+)?)\s*x?$/i);
+            return !!m && m[1] >= 1 && m[1] <= 20;
+        }, 'Please enter a magnification, like 3.5x.'],
+        signature: [function (v) { return plain(v) === plain(form.elements.full_name.value); },
+            'Your signature must match the full name you entered in step 1.']
+    };
+
     function messageFor(el) {
+        const value = el.value.trim();
         const v = el.validity;
-        if (v.valueMissing) {
-            if (el.type === 'radio') return 'Please choose an option.';
-            if (el.type === 'checkbox') return 'Please tick this box to continue.';
-            return 'Please fill in this field.';
-        }
-        if (v.typeMismatch && el.type === 'email') return 'Please enter a valid email address, like name@example.com.';
-        if (v.rangeUnderflow || v.rangeOverflow || v.badInput || v.stepMismatch) return 'Please enter a valid number.';
-        return el.title || 'Please check this field.';
+        if (v.valueMissing) return MISSING[el.name] || 'Please fill in this field.';
+        if (v.badInput) return 'Please enter a number.';
+        if (v.rangeUnderflow || v.rangeOverflow) return 'Please enter a number from ' + el.min + ' to ' + el.max + '.';
+        const rule = RULES[el.name];
+        if (rule && value && !rule[0](value)) return rule[1];
+        return v.valid ? '' : 'Please check this field.';
     }
 
     function errorFor(field) {
@@ -164,7 +236,7 @@
         const bad = Array.from(field.querySelectorAll('input, textarea')).find(function (el) {
             const blank = el.required && el.type !== 'checkbox' && el.type !== 'radio' && !el.value.trim();
             if (blank) el.value = '';
-            return !el.validity.valid;
+            return messageFor(el);
         });
         return bad ? { el: bad, text: messageFor(bad) } : null;
     }
@@ -175,7 +247,7 @@
         field.classList.toggle('is-invalid', !!error);
         field.querySelectorAll('[aria-invalid]').forEach(function (el) {
             el.removeAttribute('aria-invalid');
-            el.removeAttribute('aria-errormessage');
+            el.removeAttribute('aria-describedby');
         });
         if (!error) {
             if (p) p.remove();
@@ -189,7 +261,7 @@
         }
         p.textContent = error.text;
         error.el.setAttribute('aria-invalid', 'true');
-        error.el.setAttribute('aria-errormessage', id);
+        error.el.setAttribute('aria-describedby', id);
     }
 
     function validate(index) {
@@ -203,6 +275,7 @@
             if (index !== current) goTo(index);
             first.focus({ preventScroll: true });
             first.closest('.ws-field').scrollIntoView({ block: 'center' });
+            showStatus('Please correct the highlighted fields to continue.');
         }
         return !first;
     }
@@ -210,10 +283,29 @@
     // Once a field is flagged, clear the message as soon as it is fixed
     ['input', 'change'].forEach(function (type) {
         form.addEventListener(type, function () {
-            form.querySelectorAll('.ws-field.is-invalid').forEach(function (field) {
-                showError(field, errorFor(field));
-            });
+            const flagged = Array.from(form.querySelectorAll('.ws-field.is-invalid'));
+            if (!flagged.length) return;
+            flagged.forEach(function (field) { showError(field, errorFor(field)); });
+            if (!form.querySelector('.ws-field.is-invalid')) showStatus('');
         });
+    });
+
+    // Check an answer when the visitor leaves the field. While the mouse is down
+    // this waits, so a new message can't move the button being clicked.
+    let pointerDown = false;
+    document.addEventListener('pointerdown', function () { pointerDown = true; }, true);
+    ['pointerup', 'pointercancel'].forEach(function (type) {
+        window.addEventListener(type, function () { pointerDown = false; }, true);
+    });
+    form.addEventListener('focusout', function (e) {
+        const el = e.target;
+        const field = el.closest('.ws-field');
+        if (!field || el.type === 'checkbox' || el.type === 'radio') return;
+        const check = function () {
+            if (!form.hidden && (el.value.trim() || el.validity.badInput)) showError(field, errorFor(field));
+        };
+        if (pointerDown) window.addEventListener('pointerup', function () { setTimeout(check); }, { once: true });
+        else check();
     });
 
 
@@ -263,7 +355,8 @@
         form.reset();
         form.hidden = true;
         done.hidden = false;
-        done.scrollIntoView({ block: 'start', behavior: 'instant' });
+        showProgress(steps.length);
+        progress.scrollIntoView({ block: 'start', behavior: 'instant' });
         done.focus({ preventScroll: true });
     }
 
